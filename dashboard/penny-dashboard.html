@@ -1,0 +1,217 @@
+<title>Penny — Repo Health</title>
+<style>
+  :root {
+    --paper: #FAF7F2;
+    --card: #FFFFFF;
+    --ink: #2B2118;
+    --ink-soft: #6E5F4E;
+    --line: #E7DFD3;
+    --fawn: #A97B47;
+    --fawn-soft: #F0E6D6;
+    --good: #4E7A4E;
+    --good-bg: #EAF1EA;
+    --warn: #A8781F;
+    --warn-bg: #F6EEDC;
+    --crit: #A6462E;
+    --crit-bg: #F6E4DE;
+    --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --disp: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #201A14;
+      --card: #2A2219;
+      --ink: #EDE5DA;
+      --ink-soft: #A99A85;
+      --line: #3C3226;
+      --fawn: #D2A56E;
+      --fawn-soft: #3A2F20;
+      --good: #8FB98F;
+      --good-bg: #2A3527;
+      --warn: #D3A64C;
+      --warn-bg: #3A3120;
+      --crit: #D07B5F;
+      --crit-bg: #3E2A22;
+    }
+  }
+  :root[data-theme="light"] {
+    --paper: #FAF7F2; --card: #FFFFFF; --ink: #2B2118; --ink-soft: #6E5F4E;
+    --line: #E7DFD3; --fawn: #A97B47; --fawn-soft: #F0E6D6;
+    --good: #4E7A4E; --good-bg: #EAF1EA; --warn: #A8781F; --warn-bg: #F6EEDC;
+    --crit: #A6462E; --crit-bg: #F6E4DE;
+  }
+  :root[data-theme="dark"] {
+    --paper: #201A14; --card: #2A2219; --ink: #EDE5DA; --ink-soft: #A99A85;
+    --line: #3C3226; --fawn: #D2A56E; --fawn-soft: #3A2F20;
+    --good: #8FB98F; --good-bg: #2A3527; --warn: #D3A64C; --warn-bg: #3A3120;
+    --crit: #D07B5F; --crit-bg: #3E2A22;
+  }
+  html { background: var(--paper); }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    line-height: 1.55;
+    margin: 0;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+  .wrap { max-width: 62rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.25rem; }
+
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 0.7rem; }
+  .paw { flex: none; width: 2rem; height: 2rem; }
+  h1 { font-family: var(--disp); font-size: 1.65rem; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; }
+  .stamp { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-soft); }
+
+  h2 {
+    font-family: var(--sans); font-size: 0.72rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft);
+    margin: 0 0 0.75rem; border-bottom: 1px solid var(--line); padding-bottom: 0.45rem;
+  }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.9rem; }
+  .tile {
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+    padding: 0.95rem 1.1rem; display: flex; flex-direction: column; gap: 0.15rem;
+  }
+  .tile .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.9rem; font-weight: 600; color: var(--fawn); line-height: 1.15; }
+  .tile .num.ok { color: var(--good); }
+  .tile .label { font-size: 0.8rem; font-weight: 600; }
+  .tile .sub { font-size: 0.74rem; color: var(--ink-soft); }
+
+  .checks { display: flex; flex-direction: column; gap: 0.5rem; }
+  .check {
+    display: flex; align-items: baseline; gap: 0.8rem;
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+    padding: 0.65rem 0.9rem; border-left-width: 4px;
+  }
+  .check.pass { border-left-color: var(--good); }
+  .check.warn { border-left-color: var(--warn); }
+  .check.crit { border-left-color: var(--crit); }
+  .chip {
+    flex: none; font-family: var(--mono); font-size: 0.68rem; font-weight: 600;
+    padding: 0.1rem 0.5rem; border-radius: 999px; letter-spacing: 0.05em;
+  }
+  .check.pass .chip { color: var(--good); background: var(--good-bg); }
+  .check.warn .chip { color: var(--warn); background: var(--warn-bg); }
+  .check.crit .chip { color: var(--crit); background: var(--crit-bg); }
+  .check .what { font-size: 0.88rem; }
+  .check .why { font-size: 0.78rem; color: var(--ink-soft); }
+
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem; align-items: start; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  .scroll { overflow-x: auto; }
+  th { text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 600; padding: 0.35rem 0.75rem 0.35rem 0; border-bottom: 1px solid var(--line); }
+  td { padding: 0.42rem 0.75rem 0.42rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  tr:last-child td { border-bottom: none; }
+  td.name { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; }
+  td.dim, span.dim { color: var(--ink-soft); }
+  .tag { font-family: var(--mono); font-size: 0.66rem; color: var(--fawn); background: var(--fawn-soft); border-radius: 999px; padding: 0.08rem 0.5rem; white-space: nowrap; }
+
+  .pack { display: flex; flex-direction: column; gap: 0.7rem; }
+  .dog { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 0.75rem 0.95rem; }
+  .dog .who { font-family: var(--mono); font-size: 0.82rem; font-weight: 600; color: var(--fawn); }
+  .dog .role { font-size: 0.8rem; color: var(--ink-soft); }
+
+  .recs { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.88rem; }
+  .recs li::marker { color: var(--fawn); }
+  .recs .why { color: var(--ink-soft); font-size: 0.8rem; }
+
+  footer { font-size: 0.75rem; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 0.9rem; }
+  code { font-family: var(--mono); font-size: 0.9em; background: var(--fawn-soft); border-radius: 3px; padding: 0.05em 0.3em; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="paw" viewBox="0 0 32 32" aria-hidden="true">
+        <ellipse cx="16" cy="21" rx="7.5" ry="6.5" fill="var(--fawn)"/>
+        <ellipse cx="6.5" cy="13" rx="3" ry="4" fill="var(--fawn)" transform="rotate(-20 6.5 13)"/>
+        <ellipse cx="12.5" cy="8.5" rx="3" ry="4.2" fill="var(--fawn)"/>
+        <ellipse cx="19.5" cy="8.5" rx="3" ry="4.2" fill="var(--fawn)"/>
+        <ellipse cx="25.5" cy="13" rx="3" ry="4" fill="var(--fawn)" transform="rotate(20 25.5 13)"/>
+      </svg>
+      <h1>Penny · Repo Health<small>Personal-assistant skills over an Obsidian vault</small></h1>
+    </div>
+    <span class="stamp">snapshot · 2026-07-06</span>
+  </header>
+
+  <section>
+    <div class="tiles">
+      <div class="tile"><span class="num">8</span><span class="label">Skills</span><span class="sub">5 personal · 3 productivity</span></div>
+      <div class="tile"><span class="num">3</span><span class="label">Agents</span><span class="sub">Penny's pack, with personalities</span></div>
+      <div class="tile"><span class="num">9</span><span class="label">Vault notes</span><span class="sub">flat, wikilinked, 5 indexes</span></div>
+      <div class="tile"><span class="num ok">14 / 0</span><span class="label">Links / broken</span><span class="sub">0 orphan notes</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Health checks</h2>
+    <div class="checks">
+      <div class="check pass"><span class="chip">PASS</span><div><span class="what">Skill registry in sync</span> <span class="why">— all 8 skill folders on disk appear in <code>plugin.json</code>, and vice versa.</span></div></div>
+      <div class="check pass"><span class="chip">PASS</span><div><span class="what">Frontmatter complete</span> <span class="why">— every SKILL.md has <code>name</code> + <code>description</code>; invocation mode is deliberate per skill.</span></div></div>
+      <div class="check pass"><span class="chip">PASS</span><div><span class="what">No broken wikilinks</span> <span class="why">— all 14 links resolve to existing notes.</span></div></div>
+      <div class="check pass"><span class="chip">PASS</span><div><span class="what">No orphan notes</span> <span class="why">— <code>Habits.md</code> was unreachable from any index; now linked from <code>Index.md</code> (fixed 2026-07-06).</span></div></div>
+      <div class="check warn"><span class="chip">WARN</span><div><span class="what">Journal is empty</span> <span class="why">— no daily notes or weekly reviews yet. Expected for a fresh setup; the first <code>/daily-planning</code> clears this.</span></div></div>
+      <div class="check crit"><span class="chip">CRIT</span><div><span class="what">No version control</span> <span class="why">— Git is not installed on this machine, so journal and memory notes have no history and no undo. Install Git for Windows, then <code>git init</code> here.</span></div></div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2>Skills</h2>
+      <div class="scroll">
+        <table>
+          <tr><th>Skill</th><th>Invocation</th></tr>
+          <tr><td class="name">obsidian-vault</td><td><span class="tag">automatic</span></td></tr>
+          <tr><td class="name">memory</td><td><span class="tag">automatic</span></td></tr>
+          <tr><td class="name">daily-planning</td><td class="dim">/daily-planning</td></tr>
+          <tr><td class="name">research-and-reading</td><td class="dim">/research-and-reading</td></tr>
+          <tr><td class="name">life-admin</td><td class="dim">/life-admin</td></tr>
+          <tr><td class="name">grill-me</td><td class="dim">/grill-me</td></tr>
+          <tr><td class="name">handoff</td><td class="dim">/handoff</td></tr>
+          <tr><td class="name">teach</td><td class="dim">/teach</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>The pack · .claude/agents</h2>
+      <div class="pack">
+        <div class="dog"><span class="who">penny</span> <span class="dim">— the pug</span><div class="role">Warm, loyal default persona. Planning, vault work, life admin. Stubborn about skipped weekly reviews.</div></div>
+        <div class="dog"><span class="who">scout</span> <span class="dim">— the research hound</span><div class="role">Follows every claim to its primary source; flags anything that only appears in one place.</div></div>
+        <div class="dog"><span class="who">grumble</span> <span class="dim">— the old bulldog</span><div class="role">Hand him a written plan; he returns its load-bearing assumptions, hard questions, and what breaks first.</div></div>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Vault structure</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Index</th><th>Holds</th><th>Entries</th></tr>
+        <tr><td class="name">Index.md</td><td class="dim">entry point — links every area</td><td>5 areas</td></tr>
+        <tr><td class="name">Journal Index.md</td><td class="dim">daily notes &amp; weekly reviews</td><td>0</td></tr>
+        <tr><td class="name">Memory Index.md</td><td class="dim">durable facts, one note per subject</td><td>2 (About Ricardo · Penny The Pug)</td></tr>
+        <tr><td class="name">Reading Index.md</td><td class="dim">research &amp; reading-list notes</td><td>0</td></tr>
+        <tr><td class="name">Projects Index.md</td><td class="dim">longer-running projects</td><td>0</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Recommendations</h2>
+    <ol class="recs">
+      <li>Install <a href="https://git-scm.com/download/win">Git for Windows</a> and commit this repo. <span class="why">The vault will hold journal and memory notes — irreplaceable, currently one bad edit away from gone.</span></li>
+      <li>Add an off-machine backup once git exists (a private GitHub remote is enough). <span class="why">Version control on one disk survives mistakes, not the disk.</span></li>
+      <li>Keep personas in agent files, skills personality-neutral. <span class="why">Now written into CLAUDE.md as a convention — it keeps skills reusable and agents swappable.</span></li>
+      <li>Re-run this health scan after heavy vault sessions. <span class="why">Broken wikilinks and orphan notes are the two failure modes a flat vault actually has; both are one grep away.</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    Checks run 2026-07-06 against <code>C:\Users\Ricardo\Penny</code> — skill registry vs. disk, SKILL.md frontmatter, wikilink resolution, orphan detection. Ask Claude to refresh this page to re-scan.
+  </footer>
+</div>

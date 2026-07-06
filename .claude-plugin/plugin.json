@@ -1,0 +1,13 @@
+{
+  "name": "penny-skills",
+  "skills": [
+    "./skills/personal/obsidian-vault",
+    "./skills/personal/memory",
+    "./skills/personal/daily-planning",
+    "./skills/personal/research-and-reading",
+    "./skills/personal/life-admin",
+    "./skills/productivity/grill-me",
+    "./skills/productivity/handoff",
+    "./skills/productivity/teach"
+  ]
+}
